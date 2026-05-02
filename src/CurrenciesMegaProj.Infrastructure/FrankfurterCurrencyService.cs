@@ -1,5 +1,4 @@
 ﻿using System.Net.Http.Json;
-using CurrenciesMegaProj.Application;
 using CurrenciesMegaProj.Domain;
 using CurrenciesMegaProj.Infrastructure.DTOs;
 
@@ -33,13 +32,5 @@ public class FrankfurterCurrencyService : ICurrencyService
             throw new Exception("Failed to get exchange rate");
 
         return new ExchangeRate(fromCurrency, toCurrency, response.Rates[toCurrency], DateTime.Parse(response.Date));
-    }
-
-    public async Task<decimal> ConvertAsync(string fromCurrency, string toCurrency, decimal amount)
-    {
-        if (fromCurrency == toCurrency) return amount;
-
-        var rate = await GetExchangeRateAsync(fromCurrency, toCurrency);
-        return amount * rate.Rate;
     }
 }

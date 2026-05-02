@@ -1,10 +1,7 @@
-﻿using CurrenciesMegaProj.Domain;
-
-namespace CurrenciesMegaProj.Application;
+﻿namespace CurrenciesMegaProj.Domain;
 
 public interface ICurrencyService
 {
     Task<IEnumerable<Currency>> GetAvailableCurrenciesAsync();
     Task<ExchangeRate> GetExchangeRateAsync(string fromCurrency, string toCurrency);
-    Task<decimal> ConvertAsync(string fromCurrency, string toCurrency, decimal amount);
 }

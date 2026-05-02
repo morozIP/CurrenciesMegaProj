@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Memory;
+using CurrenciesMegaProj.Domain;
 using CurrenciesMegaProj.Application;
 using CurrenciesMegaProj.Infrastructure;
 using CurrenciesMegaProj.MauiApp.ViewModels;
@@ -18,7 +20,14 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		builder.Services.AddHttpClient<ICurrencyService, FrankfurterCurrencyService>();
+		builder.Services.AddMemoryCache();
+		builder.Services.AddHttpClient<FrankfurterCurrencyService>();
+		builder.Services.AddSingleton<ICurrencyService>(sp => 
+			new CachedCurrencyService(
+				sp.GetRequiredService<FrankfurterCurrencyService>(), 
+				sp.GetRequiredService<IMemoryCache>()));
+
+		builder.Services.AddTransient<ICurrencyConverter, CurrencyConverter>();
 		
 		builder.Services.AddTransient<MainViewModel>();
 		builder.Services.AddTransient<MainPage>();

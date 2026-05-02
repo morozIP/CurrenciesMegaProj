@@ -2,50 +2,115 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:CurrenciesMegaProj.MauiApp.ViewModels"
+             xmlns:domain="clr-namespace:CurrenciesMegaProj.Domain;assembly=CurrenciesMegaProj.Domain"
              x:Class="MyMauiApp.MainPage"
              x:DataType="vm:MainViewModel"
              Title="Currency Converter">
 
-    <ScrollView>
+    <ScrollView BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Black}}">
         <VerticalStackLayout
-            Padding="30"
-            Spacing="25">
+            Padding="20"
+            Spacing="20">
             
             <Label
-                Text="Currency Converter POC"
-                FontSize="24"
-                HorizontalOptions="Center" />
+                Text="Currency Converter"
+                Style="{StaticResource SubHeadline}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" RowDefinitions="Auto, Auto">
-                <Label Grid.Row="0" Grid.Column="0" Text="From:" />
-                <Picker Grid.Row="1" Grid.Column="0" 
-                        ItemsSource="{Binding Currencies}" 
-                        SelectedItem="{Binding SelectedFromCurrency}"
-                        ItemDisplayBinding="{Binding Code}" />
+            <VerticalStackLayout Spacing="10" Padding="10">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10" VerticalOptions="Start">
+                    <Picker Grid.Column="0" 
+                            Title="Select currency to add"
+                            ItemsSource="{Binding AvailableCurrencies}" 
+                            SelectedItem="{Binding SelectedCurrencyToAdd}"
+                            ItemDisplayBinding="{Binding Code}" />
+                    <Button Grid.Column="1" 
+                            Text="Add" 
+                            Command="{Binding AddCurrencyCommand}" 
+                            IsEnabled="{Binding IsNotBusy}"
+                            Padding="20,0" />
+                </Grid>
+            </VerticalStackLayout>
 
-                <Label Grid.Row="0" Grid.Column="1" Text="To:" />
-                <Picker Grid.Row="1" Grid.Column="1" 
-                        ItemsSource="{Binding Currencies}" 
-                        SelectedItem="{Binding SelectedToCurrency}"
-                        ItemDisplayBinding="{Binding Code}" />
-            </Grid>
+            <Label Text="{Binding StatusMessage}" HorizontalOptions="Center" TextColor="{StaticResource Magenta}" FontSize="12" />
 
-            <Label Text="Amount:" />
-            <Entry Text="{Binding Amount}" Keyboard="Numeric" />
+            <FlexLayout BindableLayout.ItemsSource="{Binding SelectedCurrencyItems}"
+                        Wrap="Wrap"
+                        Direction="Row"
+                        JustifyContent="Center"
+                        AlignContent="Start"
+                        AlignItems="Start">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CurrencyItemViewModel">
+                        <Border Padding="12" Margin="8"
+                                StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}"
+                                StrokeThickness="1"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}"
+                                WidthRequest="170">
+                            <Border.Shadow>
+                                <Shadow Brush="Black"
+                                        Offset="2,2"
+                                        Radius="4"
+                                        Opacity="0.05" />
+                            </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <DragGestureRecognizer CanDrag="True" 
+                                                       DragStartingCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=DragStartingCommand}"
+                                                       DragStartingCommandParameter="{Binding .}" />
+                                <DropGestureRecognizer AllowDrop="True"
+                                                       DropCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=DropCommand}"
+                                                       DropCommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid RowDefinitions="Auto, Auto, Auto" ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="0">
+                                    <Label Text="{Binding Currency.Code}" FontAttributes="Bold" TextColor="{StaticResource Primary}" FontSize="16" />
+                                    <Label Text="{Binding Currency.Name}" FontSize="10" TextColor="{StaticResource Gray500}" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                                
+                                <Button Grid.Row="0" Grid.Column="1"
+                                        Text="✕" 
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource Gray400}"
+                                        FontSize="16"
+                                        Padding="0"
+                                        HeightRequest="30"
+                                        WidthRequest="30"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=RemoveCurrencyCommand}" 
+                                        CommandParameter="{Binding .}" />
 
-            <Button
-                Text="Convert"
-                Command="{Binding ConvertCommand}"
-                IsEnabled="{Binding IsNotBusy}"
-                HorizontalOptions="Fill" />
+                                <Entry Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                       Text="{Binding Value, Mode=TwoWay}" 
+                                       Keyboard="Numeric"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       Margin="0,8"
+                                       TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
 
-            <Label
-                Text="{Binding Result}"
-                FontSize="20"
-                FontAttributes="Bold"
-                HorizontalOptions="Center" />
+                                <CollectionView Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                                ItemsSource="{Binding RelativeRates}"
+                                                HeightRequest="22">
+                                    <CollectionView.ItemsLayout>
+                                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
+                                    </CollectionView.ItemsLayout>
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="domain:ExchangeRate">
+                                            <HorizontalStackLayout Spacing="2" VerticalOptions="Center">
+                                                <Label Text="1" FontSize="9" TextColor="{StaticResource Gray500}" />
+                                                <Label Text="{Binding BaseCurrency}" FontSize="9" TextColor="{StaticResource Gray500}" />
+                                                <Label Text="=" FontSize="9" TextColor="{StaticResource Gray500}" />
+                                                <Label Text="{Binding Rate, StringFormat='{0:F2}'}" FontSize="9" TextColor="{StaticResource Gray500}" FontAttributes="Bold" />
+                                                <Label Text="{Binding TargetCurrency}" FontSize="9" TextColor="{StaticResource Gray500}" />
+                                            </HorizontalStackLayout>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
             
         </VerticalStackLayout>
     </ScrollView>
