@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CurrenciesMegaProj.MauiApp.ViewModels"
+             x:Class="MyMauiApp.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Currency Converter">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30"
+            Spacing="25">
+            
+            <Label
+                Text="Currency Converter POC"
+                FontSize="24"
+                HorizontalOptions="Center" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" RowDefinitions="Auto, Auto">
+                <Label Grid.Row="0" Grid.Column="0" Text="From:" />
+                <Picker Grid.Row="1" Grid.Column="0" 
+                        ItemsSource="{Binding Currencies}" 
+                        SelectedItem="{Binding SelectedFromCurrency}"
+                        ItemDisplayBinding="{Binding Code}" />
+
+                <Label Grid.Row="0" Grid.Column="1" Text="To:" />
+                <Picker Grid.Row="1" Grid.Column="1" 
+                        ItemsSource="{Binding Currencies}" 
+                        SelectedItem="{Binding SelectedToCurrency}"
+                        ItemDisplayBinding="{Binding Code}" />
+            </Grid>
+
+            <Label Text="Amount:" />
+            <Entry Text="{Binding Amount}" Keyboard="Numeric" />
+
+            <Button
+                Text="Convert"
+                Command="{Binding ConvertCommand}"
+                IsEnabled="{Binding IsNotBusy}"
+                HorizontalOptions="Fill" />
+
+            <Label
+                Text="{Binding Result}"
+                FontSize="20"
+                FontAttributes="Bold"
+                HorizontalOptions="Center" />
+            
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

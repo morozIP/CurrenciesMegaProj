@@ -1,0 +1,64 @@
+﻿# =========================
+# .NET / Visual Studio / MAUI
+# =========================
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!**/packages/build/
+!**/packages/repositories.config
+*.nuget.props
+*.nuget.targets
+
+# Logs
+*.log
+
+# Publish output
+publish/
+AppPackages/
+
+# MAUI / Xamarin-like generated folders (if present)
+*.apk
+*.aab
+*.ipa
+*.app
+*.dSYM/
+
+# =========================
+# JetBrains Rider / IntelliJ
+# =========================
+.idea/
+*.sln.iml
+*.iml
+
+# Rider local caches/settings
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/contentModel.xml
+
+# If you want to share team run configs, keep this:
+# !.idea/runConfigurations
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
